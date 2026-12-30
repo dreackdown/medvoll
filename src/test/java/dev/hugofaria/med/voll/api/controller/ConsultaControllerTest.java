@@ -45,7 +45,7 @@ class ConsultaControllerTest {
     @DisplayName("Deveria devolver codigo http 400 quando informacoes estao invalidas")
     @WithMockUser
     void agendar_cenario1() throws Exception {
-        var response = mvc.perform(post("/consultas"))
+        var response = mvc.perform(post("/consulta"))
                 .andReturn().getResponse();
 
         assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
@@ -63,7 +63,7 @@ class ConsultaControllerTest {
 
         var response = mvc
                 .perform(
-                        post("/consultas")
+                        post("/consulta")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(dadosAgendamentoConsultaJson.write(
                                         new DadosAgendamentoConsulta(2l, 5l, data, especialidade)

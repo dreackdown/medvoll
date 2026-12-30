@@ -47,7 +47,7 @@ class MedicoControllerTest {
     @WithMockUser
     void cadastrar_cenario1() throws Exception {
         var response = mvc
-                .perform(post("/medicos"))
+                .perform(post("/medico"))
                 .andReturn().getResponse();
 
         assertThat(response.getStatus())
@@ -69,7 +69,7 @@ class MedicoControllerTest {
         when(repository.save(any())).thenReturn(new Medico(dadosCadastro));
 
         var response = mvc
-                .perform(post("/medicos")
+                .perform(post("/medico")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dadosCadastroMedicoJson.write(dadosCadastro).getJson()))
                 .andReturn().getResponse();

@@ -133,7 +133,6 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
-.mvn/wrapper/maven-wrapper.jar
 
 ### Windows ###
 # Windows thumbnail cache files
@@ -202,3 +201,9 @@ README.html
 ### Third-party AI kit content (not ours to redistribute) ###
 .claude/skills/
 .claude/hooks/README.md
+
+### Maven wrapper (needed by CI) ###
+!.mvn/wrapper/maven-wrapper.jar
+
+### Local secrets ###
+.env

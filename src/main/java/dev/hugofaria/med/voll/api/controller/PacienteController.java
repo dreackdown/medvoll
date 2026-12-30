@@ -7,7 +7,7 @@ import dev.hugofaria.med.voll.api.domain.paciente.Paciente;
 import dev.hugofaria.med.voll.api.domain.paciente.PacienteRepository;
 import dev.hugofaria.med.voll.api.domain.paciente.DadosDetalhamentoPaciente;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -62,6 +62,7 @@ public class PacienteController {
     }
 
     @GetMapping("/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<DadosDetalhamentoPaciente> detalhar(@PathVariable Long id) {
         var paciente = repository.getReferenceById(id);
         return ResponseEntity.ok(new DadosDetalhamentoPaciente(paciente));

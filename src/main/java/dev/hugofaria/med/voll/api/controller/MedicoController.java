@@ -6,7 +6,7 @@ import dev.hugofaria.med.voll.api.domain.medico.DadosListagemMedico;
 import dev.hugofaria.med.voll.api.domain.medico.DadosDetalhamentoMedico;
 import dev.hugofaria.med.voll.api.domain.medico.MedicoRepository;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import dev.hugofaria.med.voll.api.domain.medico.Medico;
 import org.springframework.data.domain.Page;
@@ -63,6 +63,7 @@ public class MedicoController {
     }
 
     @GetMapping("/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<DadosDetalhamentoMedico> getById(@PathVariable Long id) {
         var medico = medicoRepository.getReferenceById(id);
         return ResponseEntity.ok(new DadosDetalhamentoMedico(medico));

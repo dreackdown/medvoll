@@ -7,33 +7,38 @@ data-integrity rules as real.
 
 # Stack
 
-- Java 17 language level (`java.version` in `pom.xml`); the local JDK is 25
-- Spring Boot 3.0.0 (open-source support ended 2023-12-31): Web MVC, Data JPA,
-  Validation, Security. Do not bump versions as a side effect of another
-  task; see `agent_docs/architecture.md` for the upgrade path
-- MySQL + Flyway 9.16.0, Lombok, java-jwt 4.3.0, springdoc-openapi 2.0.4
-- Maven. Deploy target is not set up yet (planned: Docker on AWS)
+- Java 25 (LTS). `annotationProcessorPaths` in `pom.xml` must stay: JDK 23+
+  does not find Lombok without it
+- Spring Boot 4.2.1: Web MVC, Data JPA, Validation, Security 7. Starters are
+  modular: each technology needs its own, tests included. Do not bump versions
+  as a side effect of another task
+- Jackson 3 (`tools.jackson.*`) with `spring.jackson.use-jackson2-defaults`,
+  which keeps the JSON format
+- MySQL 8 + Flyway, Lombok, java-jwt 4.6.2, springdoc-openapi 3.3.1
+- Maven via wrapper (`./mvnw`)
+- Docker image and compose; CI on GitHub Actions. Deploy target: AWS (planned)
 
 # Commands
 
 ```
+# Local database (needs .env, see agent_docs/productivity.md)
+docker compose up -d medvoll-mysql
+
 # Install
-mvn clean install -DskipTests
+./mvnw clean install -DskipTests
 
-# Local database (first-time setup: agent_docs/productivity.md)
-docker start medvoll-mysql
+# Run dev (profile `dev`)
+./mvnw spring-boot:run
 
-# Run dev (profile `dev`; needs MySQL on localhost:3306)
-mvn spring-boot:run
-
-# Test (needs MySQL)
-mvn test
+# Test (needs the database)
+./mvnw test
 
 # Compile only (closest thing to a typecheck; no linter is configured)
-mvn test-compile
+./mvnw test-compile
 
-# Build
-mvn clean package
+# Build the jar, then run everything in Docker (profile `prod`)
+./mvnw clean package
+docker compose up -d --build
 ```
 
 # File Structure
@@ -48,12 +53,12 @@ src/main/java/dev/hugofaria/med/voll/api/
 src/main/resources/
   application*.properties  Base, dev and prod profiles
   db/migration/    Flyway migrations
-src/test/java/     Controller and repository tests
+src/test/java/     FluxoApiTest covers the whole API; the rest are focused
 ```
 
 # Workflow Rules
 
-- Run `mvn test` after code changes, before calling a task done. If it cannot
+- Run `./mvnw test` after code changes, before calling a task done. If it cannot
   run, say so instead of assuming it passes.
 - Reproduce every bug with a failing test before fixing it.
 - Schema changes go in a new Flyway migration; never edit an existing one.
@@ -66,7 +71,7 @@ src/test/java/     Controller and repository tests
 - Security practices and known issues: `agent_docs/security.md` — read before
   touching `infra/security/`, auth, configuration, or patient data
 - Engineering standards: `agent_docs/engineering-standards.md`
-- Architecture and upgrade path: `agent_docs/architecture.md` — read before
+- Architecture decisions: `agent_docs/architecture.md` — read before
   adding an endpoint or changing dependency versions
 - Tooling, local database and build notes: `agent_docs/productivity.md`
 - Path-scoped conventions: `.claude/rules/` (loaded for matching files)

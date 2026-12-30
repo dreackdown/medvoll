@@ -21,11 +21,15 @@ DTO records together.
   constructor. There is no mapping library.
 - **Flyway owns the schema**; Hibernate `ddl-auto` is `none`.
 
-## Upgrade path
+- **Reads by id are `@Transactional(readOnly = true)`.** They use
+  `getReferenceById`, which fails outside a transaction.
 
-Spring Boot 3.0 is out of support. As of December 2026 the stable line is 4.2
-(open-source support until 2027-12-31). Upgrade as its own task, in steps
-(3.0 to 3.5, then 4.0, then 4.2), with the tests passing at each one. The
-owner's `algafood-api` project already went through this and is the reference
-for the upgrade, Docker, and CI. Its layering is different; do not copy that
-here.
+## Versions
+
+Spring Boot 4.2 has open-source support until 2027-12-31. Before a version
+change, rely on `FluxoApiTest`: it runs the real security chain, JSON and
+database without mocks. It is transactional, so it cannot reveal lazy loading
+outside a session; `DetalhamentoTest` covers that.
+
+The owner's `algafood-api` project uses the same stack and is a useful
+reference, but its layering is different; do not copy that here.

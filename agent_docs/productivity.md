@@ -3,36 +3,34 @@
 Solo developer on Windows with IntelliJ IDEA. The repository is on GitHub, and
 `gh` and Docker are installed.
 
-## Local database
-
-MySQL 8 runs in the `medvoll-mysql` container, on localhost:3306, with data in
-the `medvoll-mysql-data` volume. To recreate it, use the root password from
-`application-dev.properties`:
+## Local environment
 
 ```
-docker run -d --name medvoll-mysql -e MYSQL_ROOT_PASSWORD=<dev password> -p 127.0.0.1:3306:3306 -v medvoll-mysql-data:/var/lib/mysql mysql:8.0
+cp .env.example .env                      # then fill it in
+docker compose up -d medvoll-mysql        # database only, for ./mvnw
+docker compose up -d --build              # database + API (build the jar first)
+docker compose logs -f medvoll-api
 ```
 
-The app uses the `medvoll` schema. `MedicoRepositoryTest` uses `medvoll_test`
-(`test` profile); the controller tests load the default `dev` profile.
+`DB_PASSWORD` must match `application-dev.properties` to run the app or the
+tests outside Docker. The data is in the `medvoll-mysql-data` volume, which
+`docker compose down -v` deletes.
+
+`MedicoRepositoryTest`, `FluxoApiTest` and `DetalhamentoTest` use the
+`medvoll_test` schema; the other tests load the default `dev` profile.
 
 ## Build notes
 
-- Keep `annotationProcessorPaths` and `lombok.version` in `pom.xml`: without
-  them Lombok does not run, or crashes, on JDK 23 and later.
 - Save `.properties` files as UTF-8, or Maven fails with
   `MalformedInputException`.
 - If port 8080 is taken, add
-  `-Dspring-boot.run.arguments=--server.port=8081` to `mvn spring-boot:run`.
-
-## Maven
-
-Use the global `mvn` (3.9.16). In Git Bash `./mvnw` fails, because the script has
-CRLF line endings; `.\mvnw.cmd` works in PowerShell.
+  `-Dspring-boot.run.arguments=--server.port=8081` to `./mvnw spring-boot:run`,
+  or set `API_PORT` in `.env` for Docker.
+- On Windows, stop a running jar before `clean`: it locks `target/`.
 
 ```
 # One test class or method
-mvn test -Dtest=MedicoControllerTest#methodName
+./mvnw test -Dtest=MedicoControllerTest#methodName
 ```
 
 ## Useful locally

@@ -1,6 +1,6 @@
 # Security Considerations
 
-Stateless JWT API (Spring Security 6 + java-jwt) that stores patient data.
+Stateless JWT API (Spring Security 7 + java-jwt) that stores patient data.
 
 ## Known issues: fix before any real deployment
 
@@ -8,7 +8,8 @@ Do not copy these patterns; flag them when touching the surrounding code.
 
 1. **The JWT secret has a public fallback.** `application.properties` uses
    `${JWT_SECRET:12345678}`, in every profile. If the variable is missing in
-   production, anyone can forge tokens. It should fail at startup instead.
+   production, anyone can forge tokens. It should fail at startup instead. `docker-compose.yml` already
+   refuses to start without it.
 2. **Database credentials for local MySQL are committed** in
    `application-dev.properties`. Never reuse them elsewhere.
 3. **The default profile is `dev`** (`${APP_PROFILE:dev}`). Deployments must set

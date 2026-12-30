@@ -6,27 +6,25 @@ Stateless JWT API (Spring Security 7 + java-jwt) that stores patient data.
 
 Do not copy these patterns; flag them when touching the surrounding code.
 
-1. **The JWT secret has a public fallback.** `application.properties` uses
-   `${JWT_SECRET:12345678}`, in every profile. If the variable is missing in
-   production, anyone can forge tokens. It should fail at startup instead. `docker-compose.yml` already
-   refuses to start without it.
-2. **Database credentials for local MySQL are committed** in
+1. **Database credentials for local MySQL are committed** in
    `application-dev.properties`. Never reuse them elsewhere.
-3. **The default profile is `dev`** (`${APP_PROFILE:dev}`). Deployments must set
-   `APP_PROFILE=prod`.
-4. **Token expiry depends on the server time zone.** `TokenService` reads the
-   local time and assumes offset -03:00, so on a UTC server a 1-hour token
-   lasts 4 hours. Use `Instant.now()`.
-5. **Bad tokens are not handled.** `TokenService.getSubject` throws a plain
-   `RuntimeException` inside `SecurityFilter`, outside the reach of
-   `ApiExceptionHandler`; a token for a removed user causes a null pointer.
-   Both should return 401.
-6. **Internal messages reach the client.** The generic handler in
-   `ApiExceptionHandler` returns `ex.getLocalizedMessage()`, which can expose
-   SQL details.
-7. **There is no authorization by role.** Every user gets `ROLE_USER` and can
+2. **The default profile is `dev`** (`${APP_PROFILE:dev}`), which has a public
+   JWT secret. Deployments must set `APP_PROFILE=prod`.
+3. **There is no authorization by role.** Every user gets `ROLE_USER` and can
    read and change all doctors, patients and appointments.
-8. **Swagger UI and the API docs are public** in every profile.
+4. **Swagger UI and the API docs are public** in every profile.
+5. **Malformed JSON returns the parser message** in the 400 response, which can
+   expose class names.
+6. **There is no limit on login attempts.**
+
+## Tokens and errors
+
+- `JWT_SECRET` has no default outside `dev`. `TokenService` refuses to start
+  with fewer than 32 bytes.
+- Tokens last 1 hour. A malformed, forged or expired token, or one from a
+  removed user, gets 401 from `SecurityFilter`. A missing token gets 403.
+- Unexpected errors are logged and return a generic 500. Never put an exception
+  message in that response.
 
 ## Rules
 

@@ -111,6 +111,21 @@ class AgendaDeConsultasTest {
                 .isInstanceOf(ValidacaoException.class).hasMessage("Não existe médico disponível nessa data!");
     }
 
+    @Test
+    @DisplayName("Paciente nao pode ter duas consultas no mesmo horario, nem com medicos diferentes")
+    void mesmoHorario() {
+        var mensagem = "Paciente já possui outra consulta agendada nesse mesmo horário";
+        var consulta = agendar(paciente, medicoA, 10, 0);
+
+        assertThatThrownBy(() -> agendar(paciente, medicoB, 10, 0))
+                .isInstanceOf(ValidacaoException.class).hasMessage(mensagem);
+        assertThatThrownBy(() -> agendar(paciente, null, 10, 0))
+                .isInstanceOf(ValidacaoException.class).hasMessage(mensagem);
+
+        agenda.cancelar(new DadosCancelamentoConsulta(consulta.id(), MotivoCancelamento.PACIENTE_DESISTIU));
+        assertThat(agendar(paciente, medicoB, 10, 0).idMedico()).isEqualTo(medicoB.getId());
+    }
+
     private DadosDetalhamentoConsulta agendar(Paciente paciente, Medico medico, int hora, int minuto) {
         return agenda.agendar(new DadosAgendamentoConsulta(medico == null ? null : medico.getId(), paciente.getId(),
                 segunda.atTime(hora, minuto), Especialidade.CARDIOLOGIA));

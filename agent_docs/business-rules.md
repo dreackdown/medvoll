@@ -15,8 +15,9 @@ cancellation rule one `ValidadorCancelamentoDeConsulta`, under
   10:00 and 10:01 are both accepted.
 - **A patient cannot have two non-cancelled appointments with the same doctor
   on the same day.** Appointments with different doctors on one day are
-  allowed, and a cancelled appointment does not count. Nothing prevents them
-  from being at the same time.
+  allowed, and a cancelled appointment does not count.
+- A patient cannot have two non-cancelled appointments at the same time, even
+  with different doctors. This also compares the exact timestamp.
 - The doctor is optional. Without one, `especialidade` is required and a random
   active doctor of that specialty, free at that time and with no
   appointment with that patient on the day, is chosen.

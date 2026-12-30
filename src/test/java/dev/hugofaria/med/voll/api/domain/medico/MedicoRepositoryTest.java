@@ -40,9 +40,12 @@ class MedicoRepositoryTest {
         var medico = cadastrarMedico("Medico", "medico@voll.med", "123456", Especialidade.CARDIOLOGIA);
         var paciente = cadastrarPaciente("Paciente", "paciente@email.com", "00000000000");
         cadastrarConsulta(medico, paciente, proximaSegundaAs10);
+        var outroPaciente = cadastrarPaciente("Outro", "outro@email.com", "11111111111");
+        var inicioDoDia = proximaSegundaAs10.toLocalDate().atStartOfDay();
 
         //when ou act
-        var medicoLivre = medicoRepository.escolherMedicoAleatorioLivreNaData(Especialidade.CARDIOLOGIA, proximaSegundaAs10);
+        var medicoLivre = medicoRepository.escolherMedicoAleatorioLivreNaData(Especialidade.CARDIOLOGIA, proximaSegundaAs10,
+                outroPaciente.getId(), inicioDoDia, inicioDoDia.plusDays(1));
 
         //then ou assert
         assertThat(medicoLivre).isNull();
@@ -56,9 +59,12 @@ class MedicoRepositoryTest {
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
                 .atTime(10, 0);
         var medico = cadastrarMedico("Medico", "medico@voll.med", "123456", Especialidade.CARDIOLOGIA);
+        var paciente = cadastrarPaciente("Paciente", "paciente@email.com", "00000000000");
+        var inicioDoDia = proximaSegundaAs10.toLocalDate().atStartOfDay();
 
         //when ou act
-        var medicoLivre = medicoRepository.escolherMedicoAleatorioLivreNaData(Especialidade.CARDIOLOGIA, proximaSegundaAs10);
+        var medicoLivre = medicoRepository.escolherMedicoAleatorioLivreNaData(Especialidade.CARDIOLOGIA, proximaSegundaAs10,
+                paciente.getId(), inicioDoDia, inicioDoDia.plusDays(1));
 
         //then ou assert
         assertThat(medicoLivre).isEqualTo(medico);

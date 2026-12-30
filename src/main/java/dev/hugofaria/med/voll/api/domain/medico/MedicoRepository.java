@@ -25,10 +25,23 @@ public interface MedicoRepository extends JpaRepository<Medico, Long> {
                 and
                 c.motivoCancelamento is null
             )
+            and
+            m.id not in(
+                select c.medico.id from Consulta c
+                where
+                c.paciente.id = :idPaciente
+                and
+                c.data >= :inicioDoDia
+                and
+                c.data < :fimDoDia
+                and
+                c.motivoCancelamento is null
+            )
             order by rand()
             limit 1
         """)
-    Medico escolherMedicoAleatorioLivreNaData(Especialidade especialidade, LocalDateTime data);
+    Medico escolherMedicoAleatorioLivreNaData(Especialidade especialidade, LocalDateTime data, Long idPaciente,
+                                              LocalDateTime inicioDoDia, LocalDateTime fimDoDia);
 
     @Query("""
             select m.ativo

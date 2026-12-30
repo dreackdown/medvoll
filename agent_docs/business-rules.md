@@ -16,17 +16,14 @@ cancellation rule one `ValidadorCancelamentoDeConsulta`, under
 - **A patient cannot have two non-cancelled appointments with the same doctor
   on the same day.** Appointments with different doctors on one day are
   allowed, and a cancelled appointment does not count.
+- A patient cannot have two non-cancelled appointments at the same time, even
+  with different doctors. This also compares the exact timestamp.
 - The doctor is optional. Without one, `especialidade` is required and a random
-  active doctor of that specialty, free at that time, is chosen.
+  active doctor of that specialty, free at that time and with no
+  appointment with that patient on the day, is chosen.
 
-### Known divergence: the code does not follow the patient rule yet
-
-`ValidadorPacienteSemOutraConsultaNoDia` blocks any second appointment that
-day, with any doctor, and counts cancelled ones. It also searches from 07:mm to
-18:mm using the requested minutes, so it can miss appointments near opening
-and closing time. The rule above, confirmed by the project owner, is the
-correct one. When fixing it, also cover the randomly chosen doctor: the
-validators run before that choice is made.
+  When adding a booking rule, cover this path too: the validators run before
+  the doctor is chosen, so the selection query must apply the rule itself.
 
 ## Cancellation
 

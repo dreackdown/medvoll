@@ -14,9 +14,10 @@ Facilitar a administração de uma clínica médica com funcionalidades que supo
 
 ## 🚀 Tecnologias e Práticas utilizadas
 
-- Java 17
-- Spring REST
-- Spring Boot e Spring MVC
+- Java 25
+- Spring Boot 4.2 e Spring MVC
+- Spring Security com JWT
+- MySQL, Docker e GitHub Actions
 - Jakarta Persistence, Flyway e Lombok
 - Validações com Jakarta Bean Validation
 
@@ -27,13 +28,17 @@ Facilitar a administração de uma clínica médica com funcionalidades que supo
     git clone https://github.com/dreackdown/medvoll.git
     cd medvoll
     ```
-2. Configurar o Banco de Dados: Atualize as configurações do banco de dados no arquivo `application.properties`.
-
-3. Executar a aplicação:
+2. Criar o arquivo `.env` e preencher os valores (requer Docker):
     ```bash
-    mvn spring-boot:run
+    cp .env.example .env
     ```
-   A aplicação estará acessível em <http://localhost:8080>.
+
+3. Subir o banco de dados e executar a aplicação (requer JDK 25):
+    ```bash
+    docker compose up -d medvoll-mysql
+    ./mvnw spring-boot:run
+    ```
+   A aplicação estará acessível em <http://localhost:8080> e a documentação em <http://localhost:8080/swagger-ui.html>.
 
 ## Contato
 

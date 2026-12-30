@@ -11,10 +11,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.AutoConfigureJsonTesters;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.json.JacksonTester;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -39,7 +39,7 @@ class MedicoControllerTest {
     @Autowired
     private JacksonTester<DadosDetalhamentoMedico> dadosDetalhamentoMedicoJson;
 
-    @MockBean
+    @MockitoBean
     private MedicoRepository repository;
 
     @Test
@@ -47,7 +47,7 @@ class MedicoControllerTest {
     @WithMockUser
     void cadastrar_cenario1() throws Exception {
         var response = mvc
-                .perform(post("/medicos"))
+                .perform(post("/medico"))
                 .andReturn().getResponse();
 
         assertThat(response.getStatus())
@@ -69,7 +69,7 @@ class MedicoControllerTest {
         when(repository.save(any())).thenReturn(new Medico(dadosCadastro));
 
         var response = mvc
-                .perform(post("/medicos")
+                .perform(post("/medico")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dadosCadastroMedicoJson.write(dadosCadastro).getJson()))
                 .andReturn().getResponse();
